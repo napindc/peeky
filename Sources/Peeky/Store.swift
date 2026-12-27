@@ -9,8 +9,9 @@ struct Tool: Identifiable {
 }
 
 @MainActor final class Store: ObservableObject {
-    /// 0, the default, means "only when I open Peeky or press Sync now". 15 minutes is the shortest automatic setting on purpose.
+    /// 0 means "only when I open Peeky or press Sync now". 15 minutes is the shortest automatic setting on purpose.
     static let choices = [0, 15, 30, 60]
+    static let standard = 15
     /// Shortest gap between two syncs, so repeated clicks can't flood the services.
     static let cooldown: TimeInterval = 30
     /// Opening the panel syncs when the numbers are older than this.
@@ -29,7 +30,7 @@ struct Tool: Identifiable {
 
     init() {
         let saved = UserDefaults.standard.object(forKey: "syncMinutes") as? Int
-        minutes = saved.flatMap { Self.choices.contains($0) ? $0 : nil } ?? 0
+        minutes = saved.flatMap { Self.choices.contains($0) ? $0 : nil } ?? Self.standard
     }
 
     /// Sets the next automatic sync. When every tool fails the wait doubles, up to 8 times the setting.

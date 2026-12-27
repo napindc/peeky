@@ -49,7 +49,8 @@ struct Panel: View {
 
     private func syncTimes(_ now: Date) -> String {
         let last = store.tools.compactMap { $0.report?.syncedAt }.max().map { "Synced \(Format.moment($0, now: now))" }
-        let next = store.nextSync.map { "Next sync \(Format.moment($0, now: now))" } ?? "Syncs only when you open or ask"
+        let next = store.nextSync.map { "Next sync \(Format.moment($0, now: now))" } 
+            ?? (store.minutes > 0 ? "Syncs every \(store.minutes) minutes" : "Syncs only when you open or ask")
         return [last, next].compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -64,7 +65,7 @@ struct Panel: View {
                 }
                 Toggle("Start at login", isOn: Binding(get: { store.opensAtLogin }, set: { store.setLogin($0) }))
                 Divider()
-                Link("Peeky on GitHub", destination: URL(string: "https://github.com/hazy2go/peeky")!)
+                Link("Peeky on GitHub", destination: URL(string: "https://github.com/napindc/peeky")!)
                 Button("Quit Peeky") { NSApp.terminate(nil) }.keyboardShortcut("q")
             } label: { Image(systemName: "gearshape") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()

@@ -2,7 +2,7 @@
 
 Checked on 25 December 2026. This is a developer's reading, not legal advice or a promise. Terms change, so check the linked pages.
 
-**In short:** we found no rule that clearly forbids what Peeky does. Some rules don't clearly allow it either. Those are listed below, and Peeky's defaults follow the careful reading.
+**In short:** we found no rule that clearly forbids what Peeky does. Some rules don't clearly allow it either. Those are listed below.
 
 ## Clear
 
@@ -16,7 +16,7 @@ Checked on 25 December 2026. This is a developer's reading, not legal advice or 
 
 ## Not fully clear
 
-**Automated access.** Anthropic's [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) forbid access "through automated or non-human means, whether through a bot, script, or otherwise", except with an API key "or where we otherwise explicitly permit it". Anthropic offers [`claude -p`](https://code.claude.com/docs/en/headless) for "scripts and CI/CD" and documents [`/usage` as a prompt](https://code.claude.com/docs/en/agent-sdk/typescript#sdkusagereport). No page we found says anything about checking plan limits on a timer. For this reason Peeky syncs only when you open it or press **Sync now**. Automatic sync is your choice, runs when Peeky starts and then at most every 15 minutes.
+**Automated access.** Anthropic's [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) forbid access "through automated or non-human means, whether through a bot, script, or otherwise", except with an API key "or where we otherwise explicitly permit it". Anthropic offers [`claude -p`](https://code.claude.com/docs/en/headless) for "scripts and CI/CD" and documents [`/usage` as a prompt](https://code.claude.com/docs/en/agent-sdk/typescript#sdkusagereport). No page we found says anything about checking plan limits on a timer. Peeky syncs when it starts and then every 15 minutes by default, never more often on its own. If you prefer the careful reading, turn automatic sync off in the settings. Peeky then syncs only when you open it or press **Sync now**.
 
 **"Rate limits" in other products.** The [Agent SDK page](https://code.claude.com/docs/en/agent-sdk/overview) says: "Unless previously approved, Anthropic does not allow third party developers to offer claude.ai login or rate limits for their products". We read this as a ban on powering a product with a user's plan. Peeky has no login and uses none of your plan; it only displays the limits. The sentence could be read more widely.
 
