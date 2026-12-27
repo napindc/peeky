@@ -27,6 +27,8 @@ public struct Limit: Identifiable, Equatable, Sendable {
         level = max(own, reported)
     }
 
+    public var left: Double { max(100 - percent, 0) }
+
     /// Compares use with an even spread over the window. `measured` is when the percentage was read, not the time now,
     /// because old numbers next to a later clock would look better than they are.
     /// Nil when the window is unknown or has barely started, as a few minutes say nothing about the rest.
@@ -55,9 +57,13 @@ public struct Report: Equatable, Sendable {
     public var limits: [Limit]
     public var notes: [String]
     public var plan: String?
+    /// Email of the signed-in account, as the tool itself reports it.
+    public var account: String?
     public var problem: String?
     public var syncedAt: Date?
     public var isInstalled = true
+    /// True if the last sync failed and these are the numbers from the one before.
+    public var isKept = false
 
     public init(limits: [Limit] = [], notes: [String] = [], plan: String? = nil, problem: String? = nil, syncedAt: Date? = nil) {
         self.limits = limits
@@ -86,6 +92,7 @@ public struct Report: Equatable, Sendable {
         guard isInstalled, problem != nil, limits.isEmpty, let old, !old.limits.isEmpty else { return self }
         var kept = old
         kept.problem = problem
+        kept.isKept = true
         return kept
     }
 }
@@ -121,6 +128,10 @@ public enum Format {
     public static func percent(_ value: Double) -> String {
         value.isFinite ? "\(Int(min(max(value, 0), 999).rounded()))%" : "?"
     }
+}
+
+func email(_ value: Any?) -> String? {
+    (value as? String).flatMap { $0.contains("@") && $0.count <= 254 ? $0 : nil }
 }
 
 func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }

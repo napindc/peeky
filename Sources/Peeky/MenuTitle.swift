@@ -1,7 +1,7 @@
 import AppKit
 import PeekyCore
 
-/// The menu bar text: each tool's logo and its fullest limit.
+/// The menu bar text: each tool's logo and how much is left of its fullest limit.
 struct MenuTitle {
     let text: NSAttributedString
     /// The same for VoiceOver, which can't read a logo.
@@ -19,7 +19,7 @@ struct MenuTitle {
             case .warning: .systemOrange
             case .critical: .systemRed
             }
-            let value = top.map { Format.percent($0.percent) } ?? "..."
+            let value = top.map { Format.percent($0.left) } ?? "..."
             if text.length > 0 { text.append(NSAttributedString(string: "  ", attributes: [.font: font])) }
             if let logo = Logo.image(tool.name, color: plain) {
                 let attachment = NSTextAttachment()
@@ -30,7 +30,7 @@ struct MenuTitle {
                 text.append(NSAttributedString(string: tool.name, attributes: [.foregroundColor: plain, .font: font]))
             }
             text.append(NSAttributedString(string: " \(value)", attributes: [.foregroundColor: color, .font: font]))
-            spoken.append("\(tool.name) \(value)")
+            spoken.append("\(tool.name) \(value) left")
         }
         if text.length == 0 { text.append(NSAttributedString(string: "Peeky")) }
         self.text = text

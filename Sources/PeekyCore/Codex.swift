@@ -1,24 +1,33 @@
 import Foundation
 
-/// Asks Codex's own app-server for `account/rateLimits/read`.
+/// Asks Codex's own app-server for `account/rateLimits/read` and `account/read`.
 /// https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md
 public enum Codex {
     public static func read() -> Report {
         guard let tool = CommandLineTool.find("codex") else { return .notInstalled("Codex") }
-        let box = Box()
+        let limits = Box<Report?>(nil), account = Box<String?>(nil), waiting = Box<Set<Double>>([2, 3])
         let hello = #"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"peeky","title":"Peeky","version":"1.0.0"}}}"#
         _ = tool.run(["app-server"], input: [hello], keepInputOpen: true) { line, send in
             guard let object = json(line), let id = number(object["id"]) else { return false }
-            if id == 1 {
+            switch id {
+            case 1:
                 send(#"{"method":"initialized"}"#)
+                send(#"{"id":3,"method":"account/read","params":{"refreshToken":false}}"#)
                 send(#"{"id":2,"method":"account/rateLimits/read"}"#)
-                return false
+            case 2: limits.value = parse(object)
+            case 3: account.value = self.account(object)
+            default: break
             }
-            guard id == 2 else { return false }
-            box.report = parse(object)
-            return true
+            waiting.value.remove(id)
+            return waiting.value.isEmpty
         }
-        return box.report ?? Report(problem: "No answer from Codex")
+        var report = limits.value ?? Report(problem: "No answer from Codex")
+        report.account = account.value
+        return report
+    }
+
+    static func account(_ object: [String: Any]) -> String? {
+        email(((object["result"] as? [String: Any])?["account"] as? [String: Any])?["email"])
     }
 
     static func parse(_ object: [String: Any], now: Date = .now) -> Report {

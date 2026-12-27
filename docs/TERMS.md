@@ -12,7 +12,7 @@ Checked on 25 December 2026. This is a developer's reading, not legal advice or 
 | Anthropic: don't modify Claude Code, and don't "remove, disable, or restrict any authentication method" (same page) | Runs your installed copy unchanged, with your own login settings |
 | Anthropic: don't "route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users" (same page) | Has no server and sends no model requests. Your own Claude Code runs on your own Mac |
 | Anthropic and OpenAI: no scraping, reverse engineering or getting around limits | Uses documented commands and only shows the limits |
-| OpenAI: the [app-server](https://developers.openai.com/codex/app-server) is for "a deep integration inside your own product" | Uses its documented `account/rateLimits/read` and identifies itself as Peeky |
+| OpenAI: the [app-server](https://developers.openai.com/codex/app-server) is for "a deep integration inside your own product" | Uses its documented `account/rateLimits/read` and `account/read`, and identifies itself as Peeky |
 
 ## Not fully clear
 

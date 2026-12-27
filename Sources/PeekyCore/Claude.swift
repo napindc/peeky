@@ -11,13 +11,22 @@ public enum Claude {
 
     public static func read() -> Report {
         guard let tool = CommandLineTool.find("claude") else { return .notInstalled("Claude Code") }
-        let box = Box()
+        let box = Box<Report?>(nil)
         _ = tool.run(arguments) { line, _ in
             guard let object = json(line) else { return false }
-            if let report = parse(object) { box.report = report; return true }
+            if let report = parse(object) { box.value = report; return true }
             return object["type"] as? String == "result"
         }
-        return box.report ?? Report(problem: "No answer from Claude Code. Is it signed in?")
+        var report = box.value ?? Report(problem: "No answer from Claude Code. Is it signed in?")
+        report.account = account(tool)
+        return report
+    }
+
+    /// Asks `claude auth status`, which answers on this Mac without a model or a login file being read here.
+    static func account(_ tool: CommandLineTool) -> String? {
+        let text = Box("")
+        _ = tool.run(["auth", "status", "--json"], timeout: 10) { line, _ in text.value += line + "\n"; return false }
+        return email(json(text.value)?["email"])
     }
 
     /// Returns nil for lines that don't carry the `/usage` answer.
@@ -89,12 +98,13 @@ public enum Claude {
 }
 
 /// Holds an answer that is written on a reading thread, possibly after a timeout.
-final class Box: @unchecked Sendable {
+final class Box<Value>: @unchecked Sendable {
     private let lock = NSLock()
-    private var value: Report?
-    var report: Report? {
-        get { lock.lock(); defer { lock.unlock() }; return value }
-        set { lock.lock(); value = newValue; lock.unlock() }
+    private var stored: Value
+    init(_ value: Value) { stored = value }
+    var value: Value {
+        get { lock.lock(); defer { lock.unlock() }; return stored }
+        set { lock.lock(); stored = newValue; lock.unlock() }
     }
 }
 

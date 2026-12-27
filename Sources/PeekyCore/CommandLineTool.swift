@@ -64,7 +64,10 @@ public struct CommandLineTool: Sendable {
             var buffer = Data()
             reading: while true {
                 let chunk = output.fileHandleForReading.availableData
-                if chunk.isEmpty { break }
+                if chunk.isEmpty { // the end, where the last line may lack a line break
+                    if !buffer.isEmpty, onLine(String(decoding: buffer, as: UTF8.self), send) { result.set() }
+                    break
+                }
                 buffer.append(chunk)
                 if buffer.count > 8_000_000 { break } // no real answer is this long
                 while let end = buffer.firstIndex(of: 10) {

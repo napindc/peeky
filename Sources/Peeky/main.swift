@@ -54,7 +54,7 @@ signal(SIGPIPE, SIG_IGN)
         let title = MenuTitle(store.tools)
         item.button?.attributedTitle = title.text
         item.button?.setAccessibilityLabel(title.spoken)
-        item.button?.toolTip = "Peeky: the fullest limit of each tool"
+        item.button?.toolTip = "Peeky: what is left of each tool's fullest limit"
     }
 }
 
@@ -82,6 +82,7 @@ func printReports() {
     store.tools[1].report = Report(limits: [limit("5 hours", 93, 0.7), limit("Week", 35, 100)],
                                    notes: ["Free reset available, expires " + Format.moment(now.addingTimeInterval(260_000), now: now)],
                                    plan: "Plus", syncedAt: now)
+    for i in store.tools.indices { store.tools[i].report?.account = "you@example.com" }
     NSApplication.shared.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
     let view = NSHostingView(rootView: Panel(store: store, fixedNow: now).background(Color(nsColor: .windowBackgroundColor)))
     view.frame.size = view.fittingSize

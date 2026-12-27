@@ -37,6 +37,8 @@ final class PeekyCoreTests: XCTestCase {
         XCTAssertEqual(merged.limits, old.limits)
         XCTAssertEqual(merged.syncedAt, now)
         XCTAssertEqual(merged.problem, "offline")
+        XCTAssertTrue(merged.isKept)
+        XCTAssertFalse(old.replacing(merged).isKept, "a good sync clears it")
     }
 
     func testOldNumbers() {
@@ -91,6 +93,23 @@ final class PeekyCoreTests: XCTestCase {
         XCTAssertEqual(try windows("Showing last-known usage"), [nil, nil, nil, nil], "no pace from numbers of unknown age")
         let codex = #"{"id":2,"result":{"rateLimits":{"primary":{"usedPercent":21,"windowDurationMins":43200},"secondary":{"usedPercent":1}}}}"#
         XCTAssertEqual(Codex.parse(try XCTUnwrap(json(codex)), now: now).limits.map(\.window), [2_592_000, nil])
+    }
+
+    func testAccount() {
+        XCTAssertEqual(Codex.account(json(#"{"id":3,"result":{"account":{"type":"chatgpt","email":"you@example.com","planType":"plus"}}}"#) ?? [:]), "you@example.com")
+        XCTAssertNil(Codex.account(json(#"{"id":3,"result":{"account":{"type":"apiKey"}}}"#) ?? [:]))
+        XCTAssertNil(Codex.account(json(#"{"id":3,"error":{"code":-32600}}"#) ?? [:]))
+        XCTAssertNil(email("not an address"))
+        XCTAssertNil(email(String(repeating: "a", count: 300) + "@example.com"))
+        // printf stands in for `claude auth status`: it prints its first argument, over several lines and without a last line break.
+        let lines = Box<[String]>([])
+        XCTAssertFalse(CommandLineTool(path: "/usr/bin/printf").run([#"{\n"email":"you@example.com"\n}"#]) { line, _ in lines.value.append(line); return false })
+        XCTAssertEqual(email(json(lines.value.joined(separator: "\n"))?["email"]), "you@example.com")
+    }
+
+    func testLeft() {
+        XCTAssertEqual(Limit(id: "a", name: "a", percent: 13, resetsAt: nil).left, 87)
+        XCTAssertEqual(Limit(id: "a", name: "a", percent: 130, resetsAt: nil).left, 0)
     }
 
     func testVersionsAndEnvironment() {

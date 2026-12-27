@@ -18,8 +18,9 @@ Works with the Claude Code and Codex command line tools you already use.
 - Shows every limit your plan reports: 5 hours, week, and limits for single models.
 - Shows when each limit resets, as a countdown and as a local time.
 - Estimates whether each limit lasts until its reset, or how far behind you are and when it runs out. It compares what you used with an even spread over the window.
+- Shows the email each tool is signed in with.
 - Shows Codex free resets with their expiry date, Codex credits, and whether Claude usage credits are on.
-- Keeps the fullest limit of each tool in the menu bar, next to the tool's logo. It turns orange at 75% and red at 90%, or earlier if Claude Code marks a limit as close. Numbers older than an hour turn grey.
+- Shows in the menu bar how much is left of each tool's fullest limit, next to the tool's logo. It turns orange at 25% left and red at 10% left, or earlier if Claude Code marks a limit as close. Numbers older than an hour turn grey.
 - Syncs when you open it or press **Sync now**. Automatic sync every 15, 30 or 60 minutes is optional and off by default. With it on, Peeky also syncs when it starts.
 - Keeps the last numbers and tells you when a sync fails.
 
@@ -30,11 +31,13 @@ Peeky runs the official tools you already installed and signed in to, and reads 
 | Tool | What Peeky runs | Cost |
 |---|---|---|
 | Claude Code | [`/usage`](https://code.claude.com/docs/en/costs#using-the-%2Fusage-command) in [non-interactive mode](https://code.claude.com/docs/en/headless), then the [structured usage report](https://code.claude.com/docs/en/agent-sdk/typescript#sdkusagereport) | 0 tokens |
-| Codex | `account/rateLimits/read` on Codex's own [app-server](https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md) | No model request |
+| Claude Code | `claude auth status`, for the email | 0 tokens |
+| Codex | `account/rateLimits/read`, and `account/read` for the email, on Codex's own [app-server](https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md) | No model request |
 
 It never:
 
-- reads your logins, tokens, cookies or Keychain
+- reads your login files, passwords, tokens, cookies or Keychain
+- saves or sends the email it shows
 - calls a web API or scrapes a website
 - opens a network connection itself; Claude Code and Codex contact their own services
 - sends a prompt to a model

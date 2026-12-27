@@ -47,10 +47,16 @@ struct Panel: View {
         }
     }
 
+    private func syncTimes(_ now: Date) -> String {
+        let last = store.tools.compactMap { $0.report?.syncedAt }.max().map { "Synced \(Format.moment($0, now: now))" }
+        let next = store.nextSync.map { "Next sync \(Format.moment($0, now: now))" } ?? "Syncs only when you open or ask"
+        return [last, next].compactMap { $0 }.joined(separator: " · ")
+    }
+
     private func footer(_ now: Date) -> some View {
         HStack {
-            Text(store.nextSync.map { "Next sync \(Format.moment($0, now: now))" } ?? "Syncs only when you open or ask")
-                .font(.caption).foregroundStyle(.secondary)
+            Text(syncTimes(now)).font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Menu {
                 Picker("Automatic sync", selection: $store.minutes) {
@@ -76,11 +82,11 @@ struct Card: View {
         VStack(alignment: .leading, spacing: 11) {
             HStack(alignment: .firstTextBaseline) {
                 Text(tool.name).font(.headline)
-                if let plan = tool.report?.plan { Text(plan).font(.caption).foregroundStyle(.secondary) }
-                Spacer()
-                if let synced = tool.report?.syncedAt {
-                    Text("Synced \(Format.moment(synced, now: now))").font(.caption).foregroundStyle(.secondary)
+                if let account = tool.report?.account {
+                    Text(account).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle).help(account)
                 }
+                Spacer()
+                if let plan = tool.report?.plan { Text(plan).font(.caption).foregroundStyle(.secondary) }
             }
             if let report = tool.report {
                 ForEach(report.limits) { Meter(limit: $0, syncedAt: report.syncedAt, now: now) }
@@ -90,6 +96,10 @@ struct Card: View {
                 if let problem = report.problem {
                     Label(problem, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(report.isInstalled ? Color.orange : Color.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+                // The footer shows the newest sync, which these numbers missed.
+                if report.isKept, let synced = report.syncedAt {
+                    Text("These numbers are from \(Format.moment(synced, now: now))").font(.caption).foregroundStyle(.secondary)
                 }
             } else {
                 Text(syncing ? "Asking \(tool.name)" : "Not synced yet").font(.caption).foregroundStyle(.secondary)
